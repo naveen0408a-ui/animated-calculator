@@ -1,0 +1,12 @@
+const currentEl=document.querySelector('#current'),previousEl=document.querySelector('#previous');let current='0',previous='',operation=null,reset=false;
+function show(){currentEl.textContent=fmt(current);previousEl.textContent=previous&&operation?`${fmt(previous)} ${operation}`:''}
+function fmt(v){if(v==='Error')return v;const [a,b]=String(v).split('.');let n=Number(a).toLocaleString('en-US');return b!==undefined?n+'.'+b:n}
+function number(n){if(current==='Error'||reset){current=n;reset=false}else if(current==='0')current=n;else if(current.replace(/[-.]/g,'').length<14)current+=n;show()}
+function decimal(){if(current==='Error'||reset){current='0.';reset=false}else if(!current.includes('.'))current+='.';show()}
+function choose(op){if(current==='Error')return;if(operation&&!reset)equal();previous=current;operation=op;reset=true;show()}
+function equal(){if(!operation||!previous)return;let a=+previous,b=+current,r;if(operation==='+')r=a+b;else if(operation==='−')r=a-b;else if(operation==='×')r=a*b;else r=b===0?NaN:a/b;current=Number.isFinite(r)?String(Number(r.toPrecision(11))):'Error';previous='';operation=null;reset=true;show()}
+function clear(){current='0';previous='';operation=null;reset=false;show()}
+function act(a){if(a==='clear')clear();if(a==='decimal')decimal();if(a==='equals')equal();if(a==='sign'&&current!=='0'&&current!=='Error')current=current.startsWith('-')?current.slice(1):'-'+current;if(a==='percent'&&current!=='Error')current=String(+current/100);show()}
+document.querySelector('.keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.num!==undefined)number(b.dataset.num);if(b.dataset.op)choose(b.dataset.op);if(b.dataset.action)act(b.dataset.action)});
+document.addEventListener('keydown',e=>{if(/^\d$/.test(e.key))number(e.key);else if(e.key==='.')decimal();else if(e.key==='Enter'||e.key==='='){e.preventDefault();equal()}else if(e.key==='Escape')clear();else if(e.key==='Backspace'){current=current.length>1?current.slice(0,-1):'0';show()}else if(e.key==='+')choose('+');else if(e.key==='-')choose('−');else if(e.key==='*')choose('×');else if(e.key==='/'){e.preventDefault();choose('÷')}else if(e.key==='%')act('percent')});
+document.querySelector('#theme').addEventListener('click',()=>{document.body.classList.toggle('light');document.querySelector('#theme').textContent=document.body.classList.contains('light')?'☾':'☼'});show();
